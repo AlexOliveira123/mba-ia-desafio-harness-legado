@@ -1,69 +1,65 @@
-import { PrismaClient } from '@prisma/client'
+// Seed idempotente: pode rodar quantas vezes for preciso no mesmo banco (npm run up roda sempre).
+// Contas: upsert por e-mail, com a senha e o papel de volta ao valor da seed.
+// Chamados de exemplo: criados só se o cliente da seed ainda não tiver um chamado com o mesmo título.
+import { Prisma, PrismaClient } from '@prisma/client'
 import bcrypt from 'bcryptjs'
 
 const prisma = new PrismaClient()
 
+async function upsertUser(name: string, email: string, password: string, role: 'admin' | 'agent' | 'customer') {
+  const passwordHash = await bcrypt.hash(password, 10)
+  return prisma.user.upsert({
+    where: { email },
+    update: { name, passwordHash, role },
+    create: { name, email, passwordHash, role },
+  })
+}
+
+async function ensureTicket(customerId: string, data: Omit<Prisma.TicketUncheckedCreateInput, 'customerId'>) {
+  const existing = await prisma.ticket.findFirst({ where: { customerId, title: data.title } })
+  if (existing) return false
+  await prisma.ticket.create({ data: { ...data, customerId } })
+  return true
+}
+
 async function main() {
-  const admin = await prisma.user.create({
-    data: {
-      name: 'Admin',
-      email: 'admin@balcao.dev',
-      passwordHash: await bcrypt.hash('Admin@123', 10),
-      role: 'admin',
-    },
-  })
+  const admin = await upsertUser('Admin', 'admin@balcao.dev', 'Admin@123', 'admin')
+  const agent = await upsertUser('Ana Atendente', 'agente@balcao.dev', 'Agente@123', 'agent')
+  const customer = await upsertUser('Carlos Cliente', 'cliente@balcao.dev', 'Cliente@123', 'customer')
 
-  const agent = await prisma.user.create({
-    data: {
-      name: 'Ana Atendente',
-      email: 'agente@balcao.dev',
-      passwordHash: await bcrypt.hash('Agente@123', 10),
-      role: 'agent',
-    },
-  })
-
-  const customer = await prisma.user.create({
-    data: {
-      name: 'Carlos Cliente',
-      email: 'cliente@balcao.dev',
-      passwordHash: await bcrypt.hash('Cliente@123', 10),
-      role: 'customer',
-    },
-  })
-
-  await prisma.ticket.create({
-    data: {
+  let created = 0
+  if (
+    await ensureTicket(customer.id, {
       title: 'Não consigo emitir a segunda via do boleto',
       description: 'Quando clico em segunda via aparece uma tela em branco. Preciso pagar até sexta.',
-      customerId: customer.id,
-    },
-  })
+    })
+  )
+    created++
 
-  await prisma.ticket.create({
-    data: {
+  if (
+    await ensureTicket(customer.id, {
       title: 'Erro ao salvar o perfil',
       description: 'Ao alterar o telefone no perfil aparece a mensagem "erro inesperado".',
       status: 'in_progress',
       category: 'technical',
       priority: 'medium',
       triageStatus: 'done',
-      customerId: customer.id,
       assigneeId: agent.id,
       replies: {
         create: [{ authorId: agent.id, body: 'Oi, Carlos! Já estamos olhando o problema.' }],
       },
-    },
-  })
+    })
+  )
+    created++
 
-  await prisma.ticket.create({
-    data: {
+  if (
+    await ensureTicket(customer.id, {
       title: 'Dúvida sobre troca de senha',
       description: 'Qual o tamanho mínimo de senha que o sistema aceita?',
       status: 'resolved',
       category: 'account',
       priority: 'low',
       triageStatus: 'done',
-      customerId: customer.id,
       assigneeId: agent.id,
       replies: {
         create: [
@@ -71,10 +67,11 @@ async function main() {
           { authorId: customer.id, body: 'Obrigado!' },
         ],
       },
-    },
-  })
+    })
+  )
+    created++
 
-  console.log(`seed ok: ${admin.email}, ${agent.email}, ${customer.email}`)
+  console.log(`seed ok: ${admin.email}, ${agent.email}, ${customer.email} (${created} chamado(s) de exemplo criado(s))`)
 }
 
 main()

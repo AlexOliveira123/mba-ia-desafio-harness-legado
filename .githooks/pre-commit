@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Hook pre-commit do Balcão (instalado por `npm run up`: git config core.hooksPath .githooks).
+# Roda os gates antes de cada commit e BLOQUEIA o commit se algum falhar.
+#   G1 = tipos (tsc em api/ e web/)   G2 = lint (ESLint, sem warning)
+#   demais = testes, camadas, env, ciclos, código morto e regras próprias (R1, R2).
+# Os gates olham a árvore de trabalho inteira, não só o que está no stage.
+set -u
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+if [ ! -x node_modules/.bin/eslint ] || [ ! -x api/node_modules/.bin/tsc ] || [ ! -x web/node_modules/.bin/tsc ]; then
+  echo "pre-commit: dependências não instaladas nesta cópia. Rode: npm run up" >&2
+  exit 1
+fi
+
+echo "pre-commit: rodando gates (G1 tipos, G2 lint, G3-G10, R1, R2)..."
+if ! node scripts/gates.mjs G1 G2 G3 G4 G5 G6 G7 G8 G9 G10 R1 R2; then
+  echo "" >&2
+  echo "pre-commit: commit BLOQUEADO. Corrija as violações acima (supressão não vale) e tente de novo." >&2
+  exit 1
+fi
