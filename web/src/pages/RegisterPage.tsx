@@ -1,3 +1,4 @@
+import { errorMessage } from '../api/client'
 import { FormEvent, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { login, register } from '../api/auth'
@@ -16,8 +17,8 @@ export default function RegisterPage() {
       await register(name, email, password)
       await login(email, password)
       navigate('/tickets')
-    } catch (err: any) {
-      setError(err.message)
+    } catch (err) {
+      setError(errorMessage(err))
     }
   }
 

@@ -1,7 +1,9 @@
-import { app } from './http/app'
+import { buildApiServices } from './bootstrap/container'
+import { env } from './config/env'
+import { createApp } from './http/app'
 
-const port = process.env.PORT || 4000
+const app = createApp(buildApiServices(), { corsOrigin: env.CORS_ORIGIN, jwtSecret: env.JWT_SECRET })
 
-app.listen(port, () => {
-  console.log(`API rodando em http://localhost:${port}`)
+app.listen(env.PORT, () => {
+  console.log(`API rodando na porta ${env.PORT}`)
 })
