@@ -27,14 +27,14 @@ Cada cópia (clone ou worktree) roda isolada: portas, banco, anexos e worker pr�
 - Mudou um gate? `npm run gates:verificar` (planta violações e confere que elas são barradas).
 
 ## Regras de camada (os gates barram; supressão não vale)
-- `api/src/http/`: só Express; fala com `services/`. Nada de `@prisma/client` nem `repositories/` (G4).
-- `api/src/services/`: regra de negócio; sem `express`, `multer` ou `http/`, nem `import type` (G6).
+- `api/src/http/`: só Express; fala com `api/src/services/`. Nada de Prisma nem `api/src/repositories/` (G4).
+- `api/src/services/`: regra de negócio; sem `express`, `multer` ou `api/src/http/`, nem `import type` (G6).
   Erros de negócio: `AppError` de `api/src/domain/errors.ts`.
 - `api/src/repositories/`: único lugar com `@prisma/client` (R1).
 - `api/src/integrations/`: único lugar com `openai` (G7).
 - `api/src/bootstrap/container.ts`: liga repositórios, integrações e serviços (composition root).
 - Variáveis de ambiente: só em `api/src/config/env.ts` e `web/src/config/env.ts` (G5).
-- Endereço fixo (`localhost`, `127.0.0.1`) só em `config/` (R2).
+- Endereço fixo (`localhost`, `127.0.0.1`) só em `api/src/config/` e `web/src/config/` (R2).
 - `web/` não importa nada de `api/`, nem tipo (G8). Tipos do contrato ficam em `web/src/api/`.
 - Sem ciclos (G9), sem `any` explícito e sem import/variável sem uso (G2),
   sem arquivo, export ou dependência sem uso (G10). Testes unitários: `api/src/**/*.test.ts` (G3).
