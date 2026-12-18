@@ -55,3 +55,14 @@ repetição. Cada entrada aponta o commit da mudança (`git show --stat <hash>`)
   caminhos que existem (`npm run up|down|status|gates`), e os gates barram o que o texto antigo pedia
   (`any`, porta fixa, supressão).
 - **Commit:** `1702caa`
+
+## 6. Dependências de outra plataforma reaproveitadas na subida
+
+- **O que aconteceu:** o agente trabalhou numa VM Linux (arm64) montando a pasta do repositório do Mac e
+  rodou `npm ci` lá. O `node_modules` ficou com binários nativos de Linux (engines do Prisma, esbuild,
+  rolldown do Vite). O `up` só reinstalava quando o lockfile mudava, então no Mac ele reaproveitaria
+  esses binários e a API, o front ou o `prisma generate` quebrariam.
+- **Mudança no harness:** `scripts/ambiente.mjs` grava `node_modules/.balcao-plataforma`
+  (sistema, arquitetura e versão maior do Node) e reinstala com `npm ci` quando não bate, gerando de novo o
+  Prisma Client.
+- **Commit:** `b3069b3`
