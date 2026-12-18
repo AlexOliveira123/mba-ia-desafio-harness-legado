@@ -1,0 +1,1 @@
+export default function Contador() { const n: number = 'x'; return <p>{n}</p> }

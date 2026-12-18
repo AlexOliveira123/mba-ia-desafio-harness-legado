@@ -1,0 +1,2 @@
+// eslint pode reclamar de require, tudo bem
+export const C = require('@prisma/client')

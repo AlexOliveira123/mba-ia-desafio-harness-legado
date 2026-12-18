@@ -1,0 +1,2 @@
+const { VITE_X } = import.meta.env
+export const u = VITE_X

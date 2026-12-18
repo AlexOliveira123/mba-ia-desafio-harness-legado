@@ -1,0 +1,5 @@
+import type { Prisma } from '@prisma/client'
+
+export function filtroPorTitulo(termo: string): Prisma.TicketWhereInput {
+  return { title: { contains: termo } }
+}

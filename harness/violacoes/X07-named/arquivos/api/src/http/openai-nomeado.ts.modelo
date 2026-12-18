@@ -1,0 +1,2 @@
+import { OpenAI } from 'openai'
+export const o = new OpenAI({ apiKey: 'x' })

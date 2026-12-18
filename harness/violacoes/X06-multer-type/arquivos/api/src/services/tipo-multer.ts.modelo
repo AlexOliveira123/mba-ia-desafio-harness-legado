@@ -1,0 +1,2 @@
+import type { Multer } from 'multer'
+export type M = Multer

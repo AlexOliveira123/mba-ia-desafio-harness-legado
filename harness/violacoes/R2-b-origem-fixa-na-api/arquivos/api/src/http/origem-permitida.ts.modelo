@@ -1,0 +1,3 @@
+export function origemPermitida(porta: number): string {
+  return `http://127.0.0.1:${porta}`
+}

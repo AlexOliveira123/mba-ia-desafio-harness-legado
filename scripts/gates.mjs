@@ -61,7 +61,8 @@ function tsc(pkg) {
     const violations = []
     for (const line of r.out.split('\n')) {
       const m = line.match(/^(.+?)\((\d+),(\d+)\): error (TS\d+): (.*)$/)
-      if (m) violations.push({ id: 'G1', file: rel(path.join(pkg, m[1])), detail: `${m[2]}:${m[3]} ${m[4]} ${m[5]}` })
+      // tsc imprime o caminho relativo ao diretório em que roda (a raiz), não ao projeto.
+      if (m) violations.push({ id: 'G1', file: rel(m[1]), detail: `${m[2]}:${m[3]} ${m[4]} ${m[5]}` })
     }
     return { name: `tsc ${pkg}`, violations, broken: r.code !== 0 && !violations.length ? r.out : null, brokenId: 'G1', target: pkg }
   }

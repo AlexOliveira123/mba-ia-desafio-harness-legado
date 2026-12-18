@@ -14,7 +14,8 @@
     "prepare": "git config core.hooksPath .githooks || true",
     "gates:lint": "eslint api web --max-warnings 0",
     "gates:camadas": "depcruise api/src web/src --config .dependency-cruiser.cjs",
-    "gates:morto": "knip"
+    "gates:morto": "knip",
+    "gates:verificar": "bash harness/verificar-gates.sh"
   },
   "devDependencies": {
     "dependency-cruiser": "^18.9.1",

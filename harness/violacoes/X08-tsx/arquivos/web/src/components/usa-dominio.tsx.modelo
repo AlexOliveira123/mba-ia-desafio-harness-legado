@@ -1,0 +1,2 @@
+import { TICKET_STATUSES } from '../../../api/src/domain/ticket'
+export const s = TICKET_STATUSES

@@ -1,0 +1,1 @@
+export function converte(v: unknown) { return (v as any).x }
