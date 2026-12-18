@@ -119,22 +119,32 @@ async function pickPort(preferred, start, taken) {
 }
 
 // ---------------------------------------------------------------- dependências
+// node_modules tem binários nativos (engines do Prisma, esbuild, rolldown). Se a pasta foi instalada
+// em outra plataforma (ex.: uma VM Linux montando a pasta do Mac), reinstala (docs/incidentes.md #6).
+const PLATFORM = `${process.platform}-${process.arch}-node${process.versions.node.split('.')[0]}`
+const PLATFORM_MARKER = '.balcao-plataforma'
+
 function needsInstall(dir) {
   const lock = path.join(dir, 'package-lock.json')
   const marker = path.join(dir, 'node_modules', '.package-lock.json')
   if (!fs.existsSync(marker)) return true
+  const platform = path.join(dir, 'node_modules', PLATFORM_MARKER)
+  if (!fs.existsSync(platform) || fs.readFileSync(platform, 'utf8').trim() !== PLATFORM) return true
   return fs.statSync(lock).mtimeMs > fs.statSync(marker).mtimeMs
 }
 
 function installDeps() {
+  let reinstalledApi = false
   for (const dir of ['.', 'api', 'web']) {
     const abs = path.join(ROOT, dir)
     if (needsInstall(abs)) {
-      log(`instalando dependências em ${dir === '.' ? 'raiz' : dir}/ (npm ci, respeita o lockfile)`)
+      log(`instalando dependências em ${dir === '.' ? 'raiz' : dir}/ (npm ci, respeita o lockfile; ${PLATFORM})`)
       sh('npm', ['ci', '--no-audit', '--no-fund'], { cwd: abs })
+      fs.writeFileSync(path.join(abs, 'node_modules', PLATFORM_MARKER), PLATFORM + '\n')
+      if (dir === 'api') reinstalledApi = true
     }
   }
-  if (!fs.existsSync(path.join(ROOT, 'api', 'node_modules', '.prisma', 'client', 'index.d.ts'))) {
+  if (reinstalledApi || !fs.existsSync(path.join(ROOT, 'api', 'node_modules', '.prisma', 'client', 'index.d.ts'))) {
     log('gerando o Prisma Client')
     sh('npx', ['prisma', 'generate'], { cwd: path.join(ROOT, 'api') })
   }
