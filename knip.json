@@ -1,0 +1,32 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": ["scripts/*.mjs", "eslint.config.mjs", ".dependency-cruiser.cjs"],
+      "project": ["scripts/**/*.mjs"]
+    },
+    "api": {
+      "entry": ["src/main.ts", "src/jobs/triage-worker.ts", "prisma/seed.ts"],
+      "project": ["src/**/*.ts", "prisma/**/*.ts", "test/**/*.ts"]
+    },
+    "web": {
+      "entry": ["src/main.tsx"],
+      "project": ["src/**/*.{ts,tsx}"]
+    }
+  },
+  "rules": {
+    "files": "error",
+    "dependencies": "error",
+    "devDependencies": "error",
+    "optionalPeerDependencies": "error",
+    "unlisted": "error",
+    "binaries": "error",
+    "unresolved": "error",
+    "exports": "error",
+    "types": "error",
+    "nsExports": "error",
+    "nsTypes": "error",
+    "enumMembers": "error",
+    "duplicates": "error"
+  }
+}

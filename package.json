@@ -1,0 +1,26 @@
+{
+  "name": "balcao-harness",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Harness do Balcão: subida por cópia, gates e hook",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "up": "node scripts/ambiente.mjs up",
+    "down": "node scripts/ambiente.mjs down",
+    "status": "node scripts/ambiente.mjs status",
+    "gates": "node scripts/gates.mjs",
+    "prepare": "git config core.hooksPath .githooks || true",
+    "gates:lint": "eslint api web --max-warnings 0",
+    "gates:camadas": "depcruise api/src web/src --config .dependency-cruiser.cjs",
+    "gates:morto": "knip"
+  },
+  "devDependencies": {
+    "dependency-cruiser": "^18.9.1",
+    "eslint": "^10.17.0",
+    "knip": "^5.88.1",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0"
+  }
+}
