@@ -51,6 +51,9 @@ module.exports = {
     },
   ],
   options: {
+    // NÃO coloque node_modules em `exclude`: isso apaga do grafo os imports de pacotes npm e
+    // desliga G6 (express/multer), G7 (openai) e R1 (@prisma/client) sem nenhum aviso
+    // (docs/incidentes.md #2). doNotFollow só evita entrar nos pacotes.
     doNotFollow: { path: 'node_modules' },
     exclude: { path: '(^|/)dist/' },
     tsPreCompilationDeps: true,
