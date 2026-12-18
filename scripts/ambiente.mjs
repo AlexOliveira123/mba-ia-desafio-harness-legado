@@ -281,7 +281,7 @@ async function stopProcess(pid) {
 
 // ---------------------------------------------------------------- comandos
 async function up() {
-  if (Number(process.versions.node.split('.')[0]) < 22) fail(`Node 22+ é necessário (atual: ${process.version})`)
+  if (Number(process.versions.node.split('.')[0]) < 22) fail(`Node 22+ é necessário (atual: ${process.version}). Instale o LTS: com nvm, \`nvm install && nvm use\` (lê o .nvmrc); com Homebrew, \`brew install node\`. Depois rode npm run up de novo.`)
   const state = readState()
   state.slug = SLUG
   fs.mkdirSync(UPLOAD_DIR, { recursive: true })

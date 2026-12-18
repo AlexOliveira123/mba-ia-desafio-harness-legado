@@ -13,7 +13,7 @@ Agentes começam pelo [AGENTS.md](AGENTS.md).
 
 ## Como rodar
 
-**Pré-requisitos:** Node.js 22+ (LTS), Git e Docker (com `docker compose`) rodando. Linux ou macOS
+**Pré-requisitos:** Node.js 22+ (LTS; com nvm, `nvm install && nvm use` lê o `.nvmrc`), Git e Docker (com `docker compose`) rodando. Linux ou macOS
 (no Windows, use o WSL). Nada mais: dependências são instaladas pelo próprio comando de subida.
 
 | Comando (na raiz da cópia) | O que faz |
